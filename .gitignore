@@ -1,0 +1,17 @@
+/应用/
+/用户数据/
+/models/
+/engine/
+/work/
+/报告/
+/Qwen4-2060.exe
+*.gguf
+*.part
+*.log
+*.tmp
+*.pdb
+*.zip
+*.blend
+__pycache__/
+.venv/
+.env
