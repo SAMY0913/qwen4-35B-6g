@@ -1,0 +1,16 @@
+--- a/engine/src/poly/cpu_experts.cpp
++++ b/engine/src/poly/cpu_experts.cpp
+@@ -1324,7 +1324,12 @@
+         const char* v = std::getenv("STRATA_EXPERIMENT_DOWN_MULTIROW");
+         return !(v && v[0] == '0');
+     }();
+-    const int d_per = any_lut_d ? Q::kTmacTileM : kRowsPerDownTask;
++    // Preserve the exact row dot product and the expert accumulation order.
++    // 2048 outputs give 43 disjoint tasks instead of 128 for a single token.
++    static const bool use_wide = []{auto v=std::getenv("BFF_WIDE");return v && *v=='1';}();
++    const bool eligible = rows==1 && !any_lut_d && n_embd==2048 && n_ff==512 &&
++                           (gu_type==17 || gu_type==22) && (d_type==22 || d_type==18);
++    const int d_per = any_lut_d ? Q::kTmacTileM : (eligible && use_wide ? 48 : kRowsPerDownTask);
+     const int d_tasks = (n_embd + d_per - 1) / d_per;
+     workers.run(d_tasks, [&](int t) {
+         const int r0 = t * d_per, r1 = std::min(n_embd, r0 + d_per);

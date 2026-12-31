@@ -1,0 +1,19 @@
+﻿qwen4-35B 6g方案 · Qwen4-35B-A3B · Windows x64
+================================================
+
+1. 将整个 ZIP 解压到本地 SSD 短路径，建议 D:\Qwen4-2060。不要只打开压缩包里的 EXE。使用或分发前请阅读并同意 THIRD_PARTY_NOTICES.md 所列适用的第三方条款。
+2. 双击根目录 Qwen4-2060.exe。默认浅色，左键拖动显卡转动，双击复位。点击右上角“模型管理”选择 IQ2 或 Q4。第一次只装 IQ2 即可。
+3. 首次需取回 NVIDIA 的 CUDA 运行库（约 404 MB 下载量）和一个完整模型。确认 NVIDIA 许可后点“开始安装”。软件会校验 SHA-256。程序不带模型，不会静默切到第三方镜像。发布站连不上可手动选择第三方镜像，或按 MODEL_DOWNLOADS.md 下载同版本两片 GGUF 再从本机导入。
+4. 也可手动放置两片文件后重启，IQ2 放在 models\IQ2，Q4 放在 models\Q4，保持文件名不变。两组第二片大小相同但内容不同，不能混用。手动放置请自行核对完整哈希。
+5. 看到“已就绪”后直接提问。建议 IQ2、4K、自动起步。另有低、中、高、深度。深度不限于固定秒数，也不能保证更正确。可在“文件与备份”选择回答输出目录。会话存放于用户数据，升级前请导出备份。
+
+本机测试为 Windows 10 x64、RTX 2060 6 GB、Ryzen 5 2600X、16 GB 内存与 SSD。建议使用新驱动、AVX2 CPU、16 GB 或更多主存，关闭其他重显存程序。IQ2 预留 30 GB，Q4 预留 42 GB，两者预留 66 GB，下载与手动复制时另计原文件和异常分片空间。其他显卡和平台未充分验证。
+
+需要 Windows x64 上的 .NET Framework 4.8、Edge WebView2 Runtime 及 VC++ x64 运行库。未安装的用户请从微软官方获取。无需 Python、Blender 或完整 CUDA Toolkit。程序未做商业代码签名，请对照 Release 的 SHA256SUMS.txt 核验，勿关闭系统安全防护。
+WebView2   https://developer.microsoft.com/microsoft-edge/webview2/
+VC++ x64  https://aka.ms/vs/17/release/vc_redist.x64
+项目主页   https://github.com/SAMY0913/qwen4-35B-6g
+官方模型   https://huggingface.co/Qwen/Qwen4-35B-A3B
+运行格式   https://huggingface.co/AtomicChat/Qwen4-35B-A3B-GGUF
+
+服务仅供可信本机使用，端口 127.0.0.1:18087，无登录认证。不要映射公网。不能直接用官方仓库的原始权重替换本包的 GGUF。

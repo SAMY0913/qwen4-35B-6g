@@ -1,0 +1,30 @@
+[
+  {
+    "model": "IQ2",
+    "path": "models/IQ2/Qwen4-35B-A3B-AD-IQ2_XS-PLE-00001-of-00002.gguf",
+    "size": 12578576672,
+    "sha256": "0067808d48a47a8db6550121f6ea49660fdcbb9fdae0a856ea177a2e713eb64d",
+    "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-GGUF/resolve/8e0c58c2d6f9e7d6702cf4b4e00803530802c250/Qwen4-35B-A3B-AD-IQ2_XS-PLE-00001-of-00002.gguf"
+  },
+  {
+    "model": "IQ2",
+    "path": "models/IQ2/Qwen4-35B-A3B-AD-IQ2_XS-PLE-00002-of-00002.gguf",
+    "size": 11520258240,
+    "sha256": "864fccf96080ea16aad8d15b85bab4fdae8a193b28ff44f6907bf6b3f1f1fae2",
+    "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-GGUF/resolve/8e0c58c2d6f9e7d6702cf4b4e00803530802c250/Qwen4-35B-A3B-AD-IQ2_XS-PLE-00002-of-00002.gguf"
+  },
+  {
+    "model": "Q4",
+    "path": "models/Q4/Qwen4-35B-A3B-AD-Q4-Quality-00001-of-00002.gguf",
+    "size": 24349303072,
+    "sha256": "2ecf1c847fbb7a779c0afa53ae93c20a00fb4d5bc5089f2b97145c3060674c9a",
+    "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-GGUF/resolve/8e0c58c2d6f9e7d6702cf4b4e00803530802c250/Qwen4-35B-A3B-AD-Q4-Quality-00001-of-00002.gguf"
+  },
+  {
+    "model": "Q4",
+    "path": "models/Q4/Qwen4-35B-A3B-AD-Q4-Quality-00002-of-00002.gguf",
+    "size": 11520258240,
+    "sha256": "87f93c3fa7af32de696c7d4442e76a193217ffc8ea75f7839930dc4180dc4a13",
+    "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-GGUF/resolve/8e0c58c2d6f9e7d6702cf4b4e00803530802c250/Qwen4-35B-A3B-AD-Q4-Quality-00002-of-00002.gguf"
+  }
+]

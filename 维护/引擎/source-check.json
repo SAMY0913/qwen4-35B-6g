@@ -1,0 +1,16 @@
+{
+  "commit": "1d358f5cc985e559ff9ec0517c23836cb659e4a5",
+  "tree_count": 10749,
+  "engine_count": 3434,
+  "third_party_count": 1219,
+  "archive_sha256": "d876d04e1ffbc217a2e8c7c380f89f3246a71771af149c600c95bc8e0f550882",
+  "archive_missing": [],
+  "archive_failed": [],
+  "disk_changes": [
+    "terminal/integrations/harness/tool_flow_e2e.py"
+  ],
+  "iq": "c4e835aaf63b8c3129f218823e13c2decef3ecdd",
+  "tag": "v0.2.20-poly.18",
+  "tag_peeled": "1d358f5cc985e559ff9ec0517c23836cb659e4a5",
+  "verified_against_git_ls_tree": 10749
+}
