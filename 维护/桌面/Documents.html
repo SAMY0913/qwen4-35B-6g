@@ -1,0 +1,49 @@
+<dialog id="docs" aria-labelledby="docsHeading">
+ <header class="docHead">
+  <svg class="i"><use href="#file"/></svg><h2 id="docsHeading">项目文档</h2>
+  <span id="docScope"></span>
+  <div class="docHeadEnd">
+   <button id="docHistory" title="查看并恢复历史版本"><svg class="i"><use href="#retry"/></svg>历史版本</button>
+   <button id="docExport" title="导出已保存的版本"><svg class="i"><use href="#folder"/></svg>导出</button>
+   <button id="docClose" aria-label="关闭项目文档">×</button>
+  </div>
+ </header>
+ <div class="docGrid">
+  <section class="docRail">
+   <div class="docLibrary"><button id="docNew"><svg class="i"><use href="#plus"/></svg>新建文档</button><button id="docImport" title="导入 WPS 或 Word 的 DOCX 正文副本，也支持 Markdown 和 UTF-8 文本">导入</button></div>
+   <div id="docList" class="scroll"></div>
+   <select id="docPicker" aria-label="选择文档"></select>
+   <p class="docHint">保存在本机的当前项目<br>只保留最近 5 个旧版本</p>
+  </section>
+  <section class="docSheet">
+   <section id="docWorking">
+    <input id="docTitle" maxlength="80" placeholder="文档标题" aria-label="文档标题" autocomplete="off">
+    <textarea class="scroll" id="docBody" placeholder="在这里写作，或在下方告诉 Qwen4 想写什么。&#10;&#10;选中一段文字，可以只改这一段。" aria-label="文档正文" spellcheck="false" autocomplete="off"></textarea>
+    <div class="docMeta"><span id="docStats"></span><button id="docSave" class="primary">预览并保存</button></div>
+    <div class="docComposer">
+     <textarea id="docPrompt" aria-label="写作要求" placeholder="写下要求，例如「起草一份周会纪要」" rows="2" autocomplete="off"></textarea>
+     <div class="docRunBar">
+      <span id="docTarget"></span><button id="docSelectAll">选中全文</button><span id="docModel"></span>
+      <button id="docRun" class="primary"><svg class="i"><use href="#qmark"/></svg><span id="docRunLabel">生成草稿</span></button>
+     </div>
+    </div>
+    <div class="docFine">仅用本轮要求与指定正文 · 不联网，不引用记忆，不自动保存</div>
+   </section>
+   <section id="docReview" hidden>
+    <div class="docReviewTop"><h3 id="docCompare"></h3><span id="docOrigin"></span></div>
+    <p id="docSummary"></p>
+    <div class="docDiff">
+     <div id="docBefore"><b id="docOldLabel">保存前</b><div class="scroll docDiffText" id="docOld"></div></div>
+     <div><b id="docNewLabel">待保存</b><div class="scroll docDiffText" id="docAfter"></div></div>
+    </div>
+    <div class="docReviewBar"><button id="docBack">返回编辑</button><button id="docAdopt">采用到草稿</button><button class="primary" id="docCommit">保存新版本</button></div>
+   </section>
+   <div id="docMessage" role="status" hidden></div>
+  </section>
+ </div>
+</dialog>
+<dialog id="docChoice" aria-labelledby="docChoiceHeading">
+ <h2 id="docChoiceHeading"></h2><p id="docExplanation"></p>
+ <div id="docOptions" class="scroll"></div>
+ <div class="buttons"><button id="docChoiceCancel">取消</button></div>
+</dialog>

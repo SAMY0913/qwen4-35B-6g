@@ -1,0 +1,104 @@
+#docButton{justify-content:start;padding:8px 11px;margin:-5px 0 13px;gap:10px;font-size:14px;text-align:left}
+#docButton .i{width:17px}
+#docs{width:min(1080px,96vw);height:min(790px,93dvh);max-height:95dvh;overflow:hidden;padding:0;color:var(--ink);background:var(--paper);box-shadow:0 18px 86px #0003}
+#docs[open]{display:flex;flex-direction:column}
+#docs .docHead{padding:12px 17px 12px 22px;display:flex;gap:9px;flex:none;align-items:center;border-bottom:1px solid var(--line);background:var(--paper);height:auto;min-height:0}
+.docHead>svg{color:var(--blue)}
+#docsHeading{margin:0;flex:none;font-size:16px;letter-spacing:0}
+#docScope,#docStats,#docOrigin,#docModel,#docTarget,.docHint{color:var(--muted);font-size:12px}
+#docScope{border-left:1px solid var(--line);padding-left:10px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40%}
+.docHeadEnd{margin-left:auto;display:flex;gap:4px;align-items:center}
+.docHeadEnd button{color:var(--muted);font-size:13px}
+.docHeadEnd button .i{width:16px;height:16px}
+#docClose{font-size:23px;line-height:1;padding:6px 10px}
+.docGrid{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:0;flex:1;grid-template-rows:minmax(0,1fr)}
+.docRail{display:flex;flex-direction:column;background:var(--rail);border-right:1px solid var(--line);padding:15px 12px 10px;gap:12px;min-height:0}
+.docLibrary{display:flex;align-items:center;gap:6px}
+.docLibrary button{font-size:13px;padding:8px;gap:5px}
+#docNew{flex:1;justify-content:start;border:1px solid var(--line);background:var(--surface)}
+#docNew:hover{background:var(--wash)}
+#docImport{color:var(--muted)}
+#docList{flex:1;min-height:0;overflow-y:auto}
+#docList button,#docOptions button{width:100%;text-align:left;display:block;overflow:hidden;padding:10px 11px;font-size:14px;margin-bottom:4px}
+#docList button span,#docList small,#docOptions span,#docOptions small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#docList small,#docOptions small{font-size:12px;color:var(--muted);margin-top:3px}
+#docList [aria-current=true]{background:var(--sel);color:var(--blue)}
+#docList p,.docRail .docHint{font-size:12px;color:var(--muted);padding:0 10px;line-height:1.8}
+#docPicker{display:none}
+.docSheet{display:flex;flex-direction:column;min-width:0;min-height:0;padding:24px clamp(18px,3.6vw,46px) 14px;overflow:auto}
+#docWorking,#docReview{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+#docTitle{font-size:clamp(19px,2.2vw,27px);font-weight:650;line-height:1.5;background:none;border:none;border-radius:0;outline:0;width:100%;padding:3px 0 11px;flex:none}
+#docBody{font-size:15px;line-height:1.85;tab-size:4;flex:1;max-height:none;min-height:110px;padding:5px 2px;resize:none;background:none;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);user-select:text}
+#docBody::selection{color:var(--ink);background:color-mix(in srgb,var(--blue) 20%,var(--wash))}
+.docMeta,.docRunBar,.docReviewBar,.docReviewTop{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.docMeta{padding:12px 0;flex:none;border-top:1px solid var(--line)}
+#docs button{font-size:13px}
+#docs #docClose{font-size:23px}
+#docs .primary{font-weight:550;padding:9px 16px;border-radius:10px}
+.docComposer{border:1px solid var(--line);background:var(--surface);border-radius:17px;padding:12px 13px 10px;box-shadow:0 3px 13px #00000008;flex:none}
+.docComposer:focus-within{border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}
+#docPrompt{font-size:14px;line-height:1.6;min-height:42px;max-height:13vh;resize:none;padding:0 3px}
+.docRunBar{justify-content:flex-start;padding-top:6px}
+#docRun{margin-left:auto}
+#docRun .i{width:16px;height:16px}
+#docRun .i use{fill:currentColor}
+#docs #docRun[data-stopping=true]{background:var(--accent);color:var(--paper)}
+#docTarget{color:var(--blue);font-weight:550}
+.docFine{font-size:12px;color:var(--muted);text-align:center;padding-top:10px}
+#docMessage{font-size:13px;line-height:1.6;border-radius:9px;padding:8px 12px;margin-top:8px;background:var(--wash);overflow-wrap:anywhere}
+#docMessage[data-tone=error]{color:var(--accent)}
+#docMessage[data-tone=ok]{color:var(--good)}
+.docReviewTop{flex-wrap:wrap}
+.docReviewTop h3{font-size:18px;margin:0}
+#docSummary{font-size:13px;line-height:1.65;max-height:17vh;overflow:auto}
+.docDiff{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:12px;margin-top:8px}
+.docDiff:has(#docBefore[hidden]){grid-template-columns:1fr}
+.docDiff>div{min-width:0;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.docDiff b{font-weight:500;font-size:13px;padding:9px 14px;background:var(--rail);border-bottom:1px solid var(--line);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.docDiffText{min-height:0;overflow:auto;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:14px;line-height:1.85;padding:12px 14px}
+.docDiffText mark{color:inherit;border-radius:3px;background:color-mix(in srgb,var(--good) 16%,transparent)}
+#docOld mark{background:color-mix(in srgb,var(--accent) 16%,transparent);text-decoration:line-through;text-decoration-color:var(--accent)}
+.docReviewBar{justify-content:flex-end;font-size:13px;padding:14px 0 3px}
+#docBack{margin-right:auto}
+#docOptions{max-height:54dvh;overflow-y:auto}
+#docChoice{width:min(450px,93vw)}
+#docChoice p{font-size:13px}
+#docOptions button{background:var(--rail)}
+#docOptions button:hover{background:var(--sel)}
+@media(max-width:790px){
+ .docGrid{display:flex;flex-direction:column}
+ .docRail{padding:8px 13px;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;min-height:auto;gap:6px}
+ .docSheet{padding:14px 17px 12px;flex:1}
+ #docList,.docRail .docHint{display:none}
+ #docPicker{display:block;min-width:0;flex:1;max-width:100%;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px;background:var(--surface);text-overflow:ellipsis}
+ #docs .docHead{padding:9px 10px 9px 15px;gap:6px}
+ .docHeadEnd{gap:2px}.docHeadEnd button{padding:6px}
+ .docHeadEnd .i{display:none}
+ .docDiff{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+ .docDiff:has(#docBefore[hidden]){grid-template-rows:1fr}
+ #docScope{max-width:26%}
+}
+@media(max-width:520px){
+ #docs{width:96vw;height:94dvh;border-radius:15px}
+ #docs .docHead>svg,#docModel{display:none}
+ #docsHeading{font-size:14px}
+ #docs button{font-size:12px}
+ #docs .primary{padding:8px 10px}
+ .docReviewBar{gap:3px;flex-wrap:wrap}
+ #docBack{padding-inline:3px}
+ .docFine{font-size:11px}
+ .docComposer{padding:10px}
+ #docTitle{font-size:19px}
+}
+@media(max-height:570px){
+ #docWorking,#docReview{min-height:340px;flex:none;height:100%}
+ #docPrompt{min-height:28px;height:34px}
+ .docFine{display:none}
+ .docMeta{padding:7px 0}
+ .docSheet{padding-top:7px}
+}
+#docSelectAll{font-size:12px!important;padding:3px 5px;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.docRunBar{gap:8px}
+#docRun .i{stroke:none}
+#docBody:not(:focus)::selection{background:color-mix(in srgb,var(--blue) 15%,var(--wash))}
+@media(max-width:450px){#docStats{font-size:11px}#docTarget{font-size:11px}.docRunBar{gap:3px}}

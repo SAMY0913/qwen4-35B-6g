@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -148,16 +148,16 @@ static class Program {
     public static bool Active { get {return serving!=null && !serving.HasExited;} }
 }
 
-sealed class Desk: Form {
+sealed partial class Desk: Form {
     readonly WebView2 web=new WebView2();
     readonly Label loading =new Label{Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,Text="正在连接本机服务…",Font=new Font("Microsoft YaHei UI",12f)};
     readonly UTF8Encoding utf8=new UTF8Encoding(false,true);
     readonly string state=Path.Combine(Program.Data,"会话.json"), folder=Path.Combine(Program.Data,"输出目录.txt");
     readonly string page=Program.Origin+"/desktop";
     string output;
-    bool ready,closing,allowClose;
+    bool ready,closing,allowClose,checkingExit;
     Task startup;
-    CancellationTokenSource installing;
+    CancellationTokenSource installing,searching;
     bool cuda;
     static string ReadResource(string id){
         using(var f=Assembly.GetExecutingAssembly().GetManifestResourceStream(id))
@@ -218,6 +218,9 @@ sealed class Desk: Form {
         BackColor=Color.FromArgb(255,255,255);ForeColor=Color.FromArgb(68,65,83);
         Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         MinimumSize=new Size(370,450); Size=new Size(Math.Min(1190,Screen.PrimaryScreen.WorkingArea.Width),Math.Min(840,Screen.PrimaryScreen.WorkingArea.Height));
+        if(Program.DebugPort>0 && Environment.GetEnvironmentVariable("QWEN4_QA_BACKGROUND")=="1"){
+            StartPosition=FormStartPosition.Manual;Location=new Point(-8000,-8000);
+        }
         Controls.Add(loading);
         Shown+=Open;FormClosing+=ClosingDesk;
     }
@@ -271,7 +274,15 @@ sealed class Desk: Form {
     async void ClosingDesk(object sender,FormClosingEventArgs e){
         if(allowClose)return;
         e.Cancel=true;
-        if(closing)return;closing=true;
+        if(closing||docDialog||checkingExit)return;checkingExit=true;
+        if(ready)try{
+            string pending=await web.CoreWebView2.ExecuteScriptAsync("!!window.pendingDocument?.()");
+            if(pending=="true" && MessageBox.Show(this,"项目文档尚有未保存内容或正在生成。放弃并退出？","Qwen4",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){closing=false;return;}
+            string dirty=await web.CoreWebView2.ExecuteScriptAsync("!!window.editingContext?.()");
+            if(dirty=="true" && MessageBox.Show(this,"个性化编辑尚未保存。放弃修改并退出？","Qwen4",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){closing=false;return;}
+        }catch{}finally{checkingExit=false;}
+        if(docDialog)return;closing=true;
+        if(searching!=null)searching.Cancel();
         if(installing!=null){
             installing.Cancel();
             for(int i=0;i<120 && installing!=null;i++)await Task.Delay(50);
@@ -293,7 +304,10 @@ sealed class Desk: Form {
         using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("desk.html"),utf8)) {
             string data;
             try{data=File.Exists(state)?File.ReadAllText(state,utf8):"null";}catch{data="invalid";}
-            return reader.ReadToEnd().Replace("__THEME__",ReadResource("studio.css")).Replace("__CARD__",ReadResource("card.js")).Replace("__MESH__",Mesh()).Replace("__SETUP__",ReadResource("setup.js")).Replace("__STATE_DATA__",Convert.ToBase64String(utf8.GetBytes(data))).Replace("__PATH_DATA__",Convert.ToBase64String(utf8.GetBytes(output)));
+            string html=reader.ReadToEnd();
+            if(Program.DebugPort>0 && Environment.GetEnvironmentVariable("QWEN4_QA_SHOW_TOOLS")=="1")
+                html=html.Replace("hidden data-debug-tool","data-debug-tool");
+            return html.Replace("__THEME__",ReadResource("studio.css")).Replace("__CARD__",ReadResource("card.js")).Replace("__MESH__",Mesh()).Replace("__SETUP__",ReadResource("setup.js")).Replace("__CONTEXT__",ReadResource("context.js")).Replace("__RECALL__",ReadResource("recall.js")).Replace("__PERSONAL__",ReadResource("context.html")).Replace("__DOCHTML__",ReadResource("docs.html")).Replace("__DOCS__",ReadResource("docs.js")).Replace("__DOCSTYLE__",ReadResource("docs.css")).Replace("__STUDIO__",ReadResource("context.css")).Replace("__LOOK__",ReadResource("appearance.css")).Replace("__PALETTE__",ReadResource("appearance.js")).Replace("__ROUTE__",ReadResource("autoroute.js")).Replace("__WEBQUERY__",ReadResource("webquery.js")).Replace("__SEARCHPOLICY__",ReadResource("searchpolicy.js")).Replace("__COLORS__",ReadResource("appearance.html")).Replace("__STATE_DATA__",Convert.ToBase64String(utf8.GetBytes(data))).Replace("__PATH_DATA__",Convert.ToBase64String(utf8.GetBytes(output)));
         }
     }
     void Resource(object sender,CoreWebView2WebResourceRequestedEventArgs e){
@@ -386,15 +400,26 @@ sealed class Desk: Form {
         if(pieces.Length!=3 || !int.TryParse(pieces[0],out id))return;
         string op=pieces[1],value=pieces[2];
         BeginInvoke(new Action(async ()=>{
-            if(allowClose || web.IsDisposed)return;
+            if(allowClose || closing || web.IsDisposed)return;
             string result="",error="";
             try{
                 switch(op){
+                    case "document":result=DocCommand(value);break;
+                    case "context":result=ContextStore.Call(Program.Data,value);break;
+                    case "lookup":
+                        if(!new[]{"learn|","paper|","alex|","hn|","stack|","tiago|","exa|"}.Any(prefix=>value.StartsWith(prefix,StringComparison.Ordinal)))throw new ArgumentException("检索来源无效。");
+                        if(searching!=null)throw new InvalidOperationException("请等上次检索结束。");
+                        searching=new CancellationTokenSource();
+                        try{result=await Lookup.Search(value,searching.Token);}
+                        catch(OperationCanceledException){error="检索已取消。";}
+                        finally{searching.Dispose();searching=null;}
+                        break;
+                    case "cancelLookup":if(searching!=null)searching.Cancel();break;
                     case "inventory":result=Inventory();break;
                     case "license":result=ReadResource("cuda.txt");break;
                     case "install":result=await Install(value);break;
                     case "cancelInstall":if(installing!=null)installing.Cancel();break;
-                    case "save":if(!closing)Atomic(state,value);break;
+                    case "save":if(!closing){Atomic(state,value);if(docs!=null)docs.scopeKnown=false;}break;
                     case "choose":result=Choose();break;
                     case "input":result=LoadFile(false);break;
                     case "import":result=LoadFile(true);break;
@@ -404,7 +429,7 @@ sealed class Desk: Form {
                 }
             }catch(DecoderFallbackException){error="文件不是有效的 UTF-8 文本。";}
             catch(Exception err){error=err.Message;}
-            if(!web.IsDisposed)web.CoreWebView2.PostWebMessageAsString(id+"\n"+(error==""?"ok\n"+result:"error\n"+error));
+            if(!closing&&!web.IsDisposed)web.CoreWebView2.PostWebMessageAsString(id+"\n"+(error==""?"ok\n"+result:"error\n"+error));
         }));
     }
 }

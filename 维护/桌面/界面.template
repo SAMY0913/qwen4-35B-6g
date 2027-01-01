@@ -245,11 +245,19 @@ h1 em:before{content:"/";color:var(--muted);margin:0 10px 0 3px;font-weight:400}
 @media(max-width:950px){#hint{display:none}}
 @media(max-width:540px){.barline{gap:3px;padding-inline:0}.barline button{padding-inline:5px}.fileControl .i{display:none}}
 __THEME__
+__STUDIO__
+__LOOK__
+__DOCSTYLE__
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
+<symbol id="faceIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10v1m6-1v1M8.5 14a4 4 0 0 0 7 0"/></symbol>
+<symbol id="personIcon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21v-1a7.5 6 0 0 1 15 0v1"/></symbol>
+<symbol id="memoryIcon" viewBox="0 0 24 24"><path d="M6 4h12a2 2 0 0 1 2 2v14l-8-4-8 4V6a2 2 0 0 1 2-2Z"/></symbol>
+<symbol id="layersIcon" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="globeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
 <symbol id="qmark" viewBox="0 0 24 24"><path d="M19.713 2.825h-5.907c0-.251-.066-.503-.196-.728L12.819.728A1.46 1.46 0 0 0 11.559 0h-1.58c-.52 0-1 .275-1.26.728l-2.42 4.19a1.45 1.45 0 0 0 0 1.453l.791 1.37c.26.448.74.727 1.26.727h11.36c.52 0 1-.275 1.26-.728l.79-1.37a1.45 1.45 0 0 0 0-1.451l-.79-1.37a1.46 1.46 0 0 0-1.26-.728zM.195 9.905l2.951 5.115a1.46 1.46 0 0 0-.531.531l-.791 1.37a1.45 1.45 0 0 0 0 1.452l.79 1.37c.26.448.74.727 1.26.727h4.84c.52 0 1-.275 1.26-.728l.79-1.37a1.45 1.45 0 0 0 0-1.451L5.086 7.083a1.46 1.46 0 0 0-1.26-.728h-1.58c-.52 0-1 .276-1.26.728l-.79 1.37a1.45 1.45 0 0 0 0 1.452m15.888 13.367 2.951-5.115c.217.125.469.196.728.196h1.582c.52 0 1-.275 1.26-.728l.79-1.37a1.45 1.45 0 0 0 0-1.451l-2.42-4.191a1.46 1.46 0 0 0-1.259-.728h-1.582c-.52 0-1 .276-1.259.728l-5.678 9.838a1.45 1.45 0 0 0 0 1.452l.79 1.37c.26.448.74.727 1.26.727h1.582c.52 0 1-.275 1.26-.728z" fill="#7765ff"></path></symbol>
 <symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></symbol>
 <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/></symbol>
@@ -278,7 +286,10 @@ __THEME__
  <div class="brand"><svg aria-hidden="true"><use href="#qmark"/></svg>Qwen4 <span class="badge">2060</span><button id="close" aria-label="收起侧栏"><svg class="i"><use href="#panel"/></svg></button></div>
  <button class="primary" id="new"><svg class="i"><use href="#plus"/></svg>新建对话</button>
  <label class="search"><svg class="i"><use href="#searchIcon"/></svg><input type="search" id="search" placeholder="查找对话" aria-label="查找标题或内容" autocomplete="off"></label>
- <div class="label">本机对话<span id="matches"></span></div>
+ <button id="contextButton" title="个性化与记忆 (Ctrl+,)"><svg class="i"><use href="#personIcon"/></svg><span id="contextText">个性化与记忆</span></button>
+ <div class="spaceSwitch"><label class="pick"><svg class="i"><use href="#folder"/></svg><select id="spaceSelect" aria-label="切换项目"></select><svg class="i"><use href="#down"/></svg></label><button id="spaceEdit" title="重命名项目" aria-label="重命名项目" hidden><svg class="i"><use href="#pen"/></svg></button><button id="spaceAdd" title="新建项目" aria-label="新建项目"><svg class="i"><use href="#plus"/></svg></button></div>
+ <button id="docButton" title="项目文档"><svg class="i"><use href="#file"/></svg>项目文档</button>
+ <div class="label"><span id="scopeCaption">本机对话</span><span id="matches"></span></div>
  <nav id="list" class="scroll" aria-label="历史对话"></nav>
  <div class="gpu">
   <div class="stat"><b>当前载入</b><span id="mode">检测中</span></div>
@@ -294,23 +305,27 @@ __THEME__
  <label class="pick model" title="下次发送时切换模型。IQ2 支持长文，Q4 最高 8K。">Qwen4<select id="model" aria-label="模型"><option>IQ2</option><option>Q4</option></select><svg class="i"><use href="#down"/></svg></label>
  <div id="state" role="status"><span id="dot"></span><span id="status">正在连接</span></div>
  <button id="modelManager" title="模型管理" aria-label="模型管理"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg><span>模型管理</span></button>
+ <button id="settingsButton" aria-label="设置 · 外观" title="设置 · 外观"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="m10 3 .4-1h3.2l.8 2.5 2.2.9 2.4-1.1 2.3 2.4-1.2 2.4.9 2.1 2 .6v3.1l-2.3.8-1 2.1.8 2.3-2.4 2.1-2.3-1.2-2.3.6-.8 2.1H10l-.8-2.4-2-.9-2.4.9-2.2-2.3 1.1-2.4-.9-2.2-2-.7v-3L3.3 10l.9-2.2-.9-2.4 2.4-2.1 2.2 1 1.8-.6Z" transform="translate(1.35 .25) scale(.9)"/><circle cx="12" cy="12" r="3.4"/></svg></button>
  <button id="theme" aria-label="切换深色模式" title="切换深色模式"><svg class="i"><use id="themeIcon" href="#moon"/></svg></button>
 </header>
 <div id="stage" class="home">
  <div id="thread" class="scroll">
   <section id="start">
    <div id="product">
-    <canvas id="card3d" width="900" height="509" tabindex="0" role="img" aria-label="双风扇 RTX 2060 三维概念模型，拖动或用方向键旋转，双击或 Enter 复位"></canvas>
+    <canvas id="card3d" width="900" height="509" tabindex="0" role="img" aria-label="双风扇 RTX 2060 三维概念模型，点击风扇或按 1、2 键拨动，连点加速，拖动或方向键旋转，双击外壳或 Enter 复位"></canvas>
     <button id="cardReset" hidden type="button" title="还原视角">复位</button>
    </div>
    <h1>Qwen4 <em>2060</em></h1>
-   <div class="cardHint"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 17c-2-1-3-2-3-4 0-3 4-5 10-5s10 2 10 5-4 5-10 5h-3m3-3-3 3 3 3M8 5h8"/></svg>拖动显卡旋转 · 双击复位</div>
+   <div class="cardHint"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 17c-2-1-3-2-3-4 0-3 4-5 10-5s10 2 10 5-4 5-10 5h-3m3-3-3 3 3 3M8 5h8"/></svg>点风扇加速 · 拖动旋转 · 双击外壳复位</div>
   </section>
   <div id="log"></div>
  </div>
  <footer><div class="wrap">
   <div id="alert" role="alert" hidden></div>
+  <div id="lookupFailure" role="alert" hidden><span id="lookupMessage"></span><button id="retryLookup">重新搜索</button><button id="skipLookup">仅本地回答</button></div>
   <form id="form">
+   <div id="autoPreview" hidden><svg class="i"><use href="#globeIcon"/></svg><span id="autoDetails"></span></div>
+   <div id="draftRefs" hidden></div>
    <textarea rows="1" class="scroll" id="input" aria-label="消息内容" placeholder="给 Qwen4 发送消息…" autofocus></textarea>
    <div class="controls">
     <select hidden id="effort" aria-label="思考强度"></select>
@@ -322,15 +337,17 @@ __THEME__
      <div id="strengthMenu" role="menu" aria-labelledby="strengthTitle" aria-describedby="strengthNote"></div>
      <p class="strengthNote" id="strengthNote">IQ2 短答参考，可提前结束。长文、长回答或切换模型会更久。深度模式不保证更准。</p>
     </div>
-    <label class="toggle" title="直接输入算式，或用“列式计算：”开头让模型列式、本机计算。"><input id="calculator" type="checkbox" checked>计算器</label>
-    <label class="toggle" title="核对支持的算式和格式，重要事实仍需人工核实。"><input id="verify" type="checkbox" checked>答案校验</label>
+    <label hidden data-debug-tool class="toggle" title="直接输入算式，或用“列式计算：”开头让模型列式、本机计算。"><input id="calculator" type="checkbox" checked>计算器</label>
+    <label hidden data-debug-tool class="toggle" title="核对支持的算式和格式，重要事实仍需人工核实。"><input id="verify" type="checkbox" checked>答案校验</label>
     <span id="count"></span>
     <button class="primary" id="submit" title="发送" aria-label="发送" disabled><svg class="i"><use id="action" href="#send"/></svg></button>
    </div>
   </form>
   <div class="barline">
    <label class="pick" title="包含历史、输入、思考与回答。大于 8K 仅供 IQ2 使用。">上下文<select id="context" aria-label="上下文"><option value="4096">4K</option><option value="8192">8K</option><option value="32768">32K</option><option value="65536">64K</option><option value="131072">128K</option><option value="262144">256K</option></select><svg class="i"><use href="#down"/></svg></label>
-   <span id="usage"><svg id="meter" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle id="used" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="0 100"/></svg><span id="usageText"></span></span>
+   <button id="usage" aria-label="查看本轮上下文"><svg id="meter" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle id="used" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="0 100"/></svg><span id="usageText"></span></button>
+   <button id="peek" title="本轮上下文" aria-label="本轮上下文"><svg class="i"><use href="#layersIcon"/></svg><span>个性化</span></button>
+   <button id="findButton" type="button" aria-pressed="false" title="开启联网搜索" aria-label="联网搜索"><svg class="i"><use href="#globeIcon"/></svg><span>联网搜索</span></button>
    <button class="fileControl" id="inputFile" title="将 UTF-8 文本追加到输入框"><svg class="i"><use href="#file"/></svg>读入文本</button>
    <button class="fileControl" id="filesButton" title="选择回答输出目录、自动保存或迁移会话"><svg class="i"><use href="#folder"/></svg><span id="filesName">文件与备份</span></button>
    <button id="budget" aria-label="高级设置"><svg class="i"><use href="#sliders"/></svg>高级<span hidden id="allocation"></span></button>
@@ -345,6 +362,9 @@ __THEME__
  </div></footer>
 </div>
 </main>
+__PERSONAL__
+__DOCHTML__
+__COLORS__
 <dialog id="modelDialog" aria-labelledby="installTitle">
  <h2 id="installTitle">模型管理</h2>
  <p id="installIntro">选择一个模型即可开始。模型只在本机运行。</p>
@@ -374,7 +394,7 @@ __THEME__
  </section>
  <section>
   <h3>会话与设置</h3>
-  <p>备份包含所有对话、草稿、主题和模型设置，请妥善保管。可导入旧版 JSON，保留现有记录。输出目录和自动保存选项仅在本机设置。</p>
+  <p>会话备份含各项目对话、引用资料、草稿和设置。人设、规则与记忆单独存在「用户数据 / 上下文」，不随会话导出。导入的项目会单独分组。</p>
   <div class="fileRow">
    <button id="importBackup">导入备份</button>
    <button id="exportBackup">导出备份</button>
@@ -426,7 +446,7 @@ window.chrome.webview.addEventListener('message',e=>{
 });
 const mobile=matchMedia('(max-width:780px)');
 function newChat(){return {id:crypto.randomUUID(),messages:[],draft:''}}
-let chats=[],chat,job=null,health={},closed=false,toastTimer,storageIssue=false;
+let spaces=cleanSpaces(profile?.spaces),chats=[],chat,job=null,health={},closed=false,toastTimer,storageIssue=false;
 let readOnly=nativeError,lastSaved=null,problem='',draftTimer;
 let prefixChoice='auto',cpuChoice='auto',budgets={max_tokens:1024};
 const strengths=[
@@ -517,11 +537,7 @@ function applyTheme(dark){
  $('theme').title=dark?'切换浅色模式':'切换深色模式';
  $('theme').setAttribute('aria-label',$('theme').title)
 }
-applyTheme(profile?.skin===2 && profile.theme==='dark');
-$('theme').onclick=()=>{
- applyTheme(document.documentElement.dataset.theme!=='dark');
- save()
-};
+__PALETTE__
 function updateUsage(){
  const last=chat?.messages.at(-1), n=last?.totalTokens;
  const capacity=Number($('context').value),known=Number.isFinite(n);
@@ -632,10 +648,22 @@ function cleanChats(data,imported=false){
   if(!Array.isArray(raw?.messages)||raw.draft!=null&&typeof raw.draft!=='string'||raw.title!=null&&typeof raw.title!=='string')throw Error('会话字段无效，未更改当前记录。');
   const c=newChat();
   if(!imported&&typeof raw.id==='string'&&!seen.has(raw.id))c.id=raw.id;
+  if(!imported&&spaces.some(s=>s.id===raw.space))c.space=raw.space;
+  if(!imported&&raw.recall===true)c.recall=true;
+  if(!imported&&typeof raw.originalSpace==='string')c.originalSpace=raw.originalSpace;
+  if(raw.noContext===true)c.noContext=true;
+  if(imported||raw.imported===true)c.imported=true;
+  if(raw.fileDraft===true)c.fileDraft=true;
+  if(raw.draftRefs?.length)c.draftRefs=safeRefs(raw.draftRefs);
   seen.add(c.id);c.draft=raw.draft||'';if(raw.title)c.title=raw.title;if(raw.fork===true)c.fork=true;
   c.messages=raw.messages.map(m=>{
    if(!['assistant','user'].includes(m?.role)||typeof m.content!=='string')throw Error('仅可导入用户和助手的纯文本消息。');
    const x={role:m.role,content:m.content};
+   if(m.attachment===true)x.attachment=true;
+   if(m.role==='user'&&m.refs?.length)x.refs=safeRefs(m.refs);
+   if(x.refs?.length&&typeof m.searched==='string')x.searched=m.searched.slice(0,128);
+   if(x.searched&&[60,130].includes(m.excerptLimit))x.excerptLimit=m.excerptLimit;
+   if(x.searched&&Array.isArray(m.queries))x.queries=m.queries.filter(q=>typeof q==='string'&&q.length<=80).slice(0,3);
    for(const k of ['model','note','facts','strength','effort'])if(typeof m[k]==='string')x[k]=m[k];
    for(const k of ['speed','attempts','totalTokens'])if(Number.isFinite(m[k]))x[k]=m[k];
    if(m.multiAttempt===true)x.multiAttempt=true;
@@ -655,7 +683,7 @@ profile=null;
 syncOptions();
 if(!chats.length)chats.push(newChat());
 chat=chat||chats[0];
-function snapshot(){return {skin:2,chats,selected:chat.id,settings:settings(),theme:document.documentElement.dataset.theme}}
+function snapshot(){return {skin:2,spaces,chats,selected:chat.id,settings:settings(),...Appearance.snapshot()}}
 window.finalState=()=>readOnly?false:{...snapshot(),autoSave};
 function save(){
  if(!readOnly){
@@ -686,7 +714,7 @@ $('inputFile').onclick=async()=>{
  try{
   const text=await native('input');if(!text||job)return;
   problem='';input.value+=(input.value&&!input.value.endsWith('\n')?'\n':'')+text;
-  input.oninput();save();input.focus();input.setSelectionRange(input.value.length,input.value.length)
+  chat.fileDraft=true;input.oninput();save();input.focus();input.setSelectionRange(input.value.length,input.value.length)
  }catch(e){problem='读入失败，'+e.message;statusUI()}
 };
 $('chooseFolder').onclick=()=>panelTask(async()=>{
@@ -695,18 +723,34 @@ $('chooseFolder').onclick=()=>panelTask(async()=>{
 });
 $('autoSave').onchange=()=>{autoSave=!!outputPath&&$('autoSave').checked;syncFiles();save()};
 $('exportBackup').onclick=()=>panelTask(async()=>{
- const name=await native('export',JSON.stringify(snapshot()));
+ const name=await native('export',JSON.stringify(snapshot(),(k,v)=>k==='autoLookup'||k==='webProvider'?undefined:v));
  if(name){$('filePanel').close();notice('已导出 '+name)}
 });
 function merge(raw,importPrefs){
  problem="";
  const list=cleanChats(raw,true);
- const key=c=>JSON.stringify([c.title,c.draft,!!c.fork,c.messages]);
- const known=new Set(cleanChats({chats}).map(key));
- const fresh=list.filter(c=>!known.has(key(c)));
+ const key=(c,id)=>JSON.stringify([id,c.title,c.draft,!!c.fork,!!c.fileDraft,!!c.noContext,c.draftRefs||[],c.messages])
+ const known=new Set(cleanChats({chats}).map(c=>key(c,c.originalSpace||projectId(c))))
+ const groups=cleanSpaces(raw.spaces),mappings=new Map(),fresh=[]
+ const titles=new Map(groups.map(g=>[g.id,g.name]))
+ for(const [i,c] of list.entries()){
+  const ref=raw.chats[i].space,source=titles.has(ref)?ref:''
+  const fingerprint=key(c,source)
+  if(known.has(fingerprint))continue
+  if(source){
+   if(!mappings.has(source)){
+    const id=crypto.randomUUID(),base=titles.get(source).slice(0,22)
+    let n=1,name=base+' · 导入'
+    while(spaces.some(p=>p.name===name))name=base+' · 导入 '+(++n)
+    spaces.push({id,name});mappings.set(source,id)
+   }
+   c.space=mappings.get(source);c.originalSpace=source
+  }
+  known.add(fingerprint);fresh.push(c)
+ }
  if(importPrefs){
   if(raw.settings&&typeof raw.settings==='object')preferences(raw.settings,true);
-  if(['dark','light'].includes(raw.theme))applyTheme(raw.theme==='dark')
+  Appearance.restore(raw)
  }
  chats=[...fresh,...chats];
  if(fresh.length){const picked=list[raw.chats.findIndex(c=>c.id===raw.selected)];chat=fresh.includes(picked)?picked:fresh[0]}
@@ -775,9 +819,11 @@ $('quit').onclick=()=>popup('关闭本地服务？','模型将停止运行。已
  catch{notice('未能确认关闭，请检查服务状态');poll()}
 });
 function sidebar(){
+ spaceBar()
  const query=$('search').value.trim().toLowerCase();
  $('list').replaceChildren();
  for(const c of chats){
+  if(projectId(c)!==projectId(chat))continue;
   const name=c.title||(c.fork?'重答 · ':'')+((c.messages[0]?.content||c.draft||'').slice(0,55).replace(/\s+/g,' ')||'新对话');
   if(query&&![name,c.draft].some(v=>String(v||'').toLowerCase().includes(query))&&!c.messages.some(m=>m.content.toLowerCase().includes(query)))continue;
   const row=node('div','row'+(chat===c?' active':''));
@@ -786,13 +832,12 @@ function sidebar(){
   const edit=btn('pen','',()=>renameChat(c,name),'edit');
   edit.disabled=!!job;edit.title='重命名对话';edit.setAttribute('aria-label',edit.title);
   const del=btn('bin','',()=>popup('删除对话？','将从本机永久删除「'+name+'」。','删除',()=>{
-   chats=chats.filter(a=>a!==c);if(!chats.length)chats.push(newChat());
-   switchChat(chat===c?chats[0]:chat)
+   chats=chats.filter(a=>a!==c);if(chat===c)useSpace(projectId(c));else switchChat(chat)
   }),'delete');
   del.disabled=!!job;del.title='删除对话';del.setAttribute('aria-label','删除对话');row.append(select,edit,del);$('list').append(row)
  }
  const count=$('list').childElementCount;
- $('matches').textContent=query?count+'/'+chats.length:String(count);
+ $('matches').textContent=query?count+'/'+chats.filter(c=>projectId(c)===projectId(chat)).length:String(count);
  if(!count)$('list').append(node('p','empty','没有匹配的对话'))
 }
 function switchChat(c){
@@ -800,8 +845,7 @@ function switchChat(c){
 }
 $('new').onclick=()=>{
  if(job)return;
- $('search').value='';let c=chats.find(c=>!c.messages.length&&!c.draft&&!c.title);if(!c){c=newChat();chats.unshift(c)}
- switchChat(c)
+ useSpace(projectId(chat),true)
 };
 function render(){
  sidebar();
@@ -809,7 +853,7 @@ function render(){
  $('start').hidden=$('ideas').hidden=!!history.length;
  $('stage').classList.toggle('home',!history.length);updateUsage();resize();
  const log=$('log');log.replaceChildren();log.hidden=!history.length;
- for(const m of history){
+ for(const [idx,m] of history.entries()){
   const article=node('article','msg '+m.role);
   if(m.role==='assistant'){
    const who=node('div','who');who.append(icon('qmark'),'Qwen4');article.append(who)
@@ -821,19 +865,25 @@ function render(){
    const details=node('details');details.append(node('summary','',m.content.slice(0,60)+'…（展开全文）'),body);
    details.style.overflowWrap='anywhere';details.style.cursor='pointer';article.append(details)
   }else article.append(body);
+  savedRefs(m,article)
   if(job?.answer===m){job.el=body;body.textContent='正在生成…'}
   else{
+   if(m.role==='assistant'&&history[idx-1]?.refs?.length)sourceChips(history[idx-1].refs,article);
    if(m.note)article.append(node('div','note',m.note));
    if(m.facts)article.append(node('div','facts',m.facts));
    if(Array.isArray(m.checks)&&m.checks.length){
-    const fail=m.checks.some(t=>/不一致|未通过|不成立|未在输入/.test(t));
+    const fail=m.checks.some(t=>/不一致|未通过|不成立|未在输入|本轮摘录未找到|来源编号不存在|回答未引用|回答未标注/.test(t));
     const check=node('div','checks','校验 · '+m.checks.join(' / '));
     if(fail){check.style.color='var(--warn)';check.style.borderColor='var(--accent)'}
     article.append(check)
    }
    const tools=node('div','actions');
    if(m.content)tools.append(btn('copy','复制',()=>copy(m.content)));
-   if(m.role==='assistant'&&m.content&&!job)tools.append(btn('folder','保存回答',()=>writeAnswer(m),'exportAnswer'));
+   memoryAction(m,tools)
+   if(m.role==='assistant'&&m.content&&!job){
+    tools.append(btn('folder','保存回答',()=>writeAnswer(m),'exportAnswer'))
+    if(projectId(chat)&&!m.note)tools.append(btn('file','转为文档',()=>Documents.fromAnswer(m,history[idx-1]),'makeDoc'))
+   }
    if(invalidJSON){
     const wrapped=m.content.trim().match(/^(\x60{3}|\x60)(?:json\s+)?\s*([\[{][\s\S]*[\]}])\s*\1$/i);
     if(wrapped)try{
@@ -865,7 +915,7 @@ function statusUI(){
  const speed=chat.messages.at(-1)?.speed;
  $('speed').textContent=Number.isFinite(speed)?speed.toFixed(1)+' tokens/s':'—';
  if(job?.el && !job.answer.content){
-  const stage=job.stopping?'正在停止':health.status==='loading'?'正在载入模型':health.progress||'正在准备回答';
+  const stage=job.stopping?'正在停止':job.deciding?'正在整理搜索关键词':job.looking?'正在检索 · '+job.looking:health.status==='loading'?'正在载入模型':health.progress||'正在准备回答';
   job.el.textContent=stage+' · '+Math.floor((performance.now()-job.started)/1000)+' 秒';
  }
  const reason=needsSetup?'请在模型管理中安装或导入所需文件。':closed?'服务已关闭，请重新启动客户端。':(health.reason==='高速模式'?'':health.reason)||'';
@@ -876,7 +926,7 @@ function statusUI(){
  const label=job?'停止生成':'发送';$('submit').title=label;$('submit').setAttribute('aria-label',label);
  $('submit').classList.toggle('stop',!!job);
  $('submit').disabled=job?job.stopping:!canSend()||!input.value.trim();
- for(const id of [...settingIds,'budget','strengthButton','inputFile','filesButton'])$(id).disabled=!!job;
+ for(const id of [...settingIds,'budget','strengthButton','inputFile','filesButton','docButton','contextButton','spaceSelect','spaceEdit','spaceAdd','peek','findButton'])$(id).disabled=!!job;
  $('modelManager').disabled=!!job||closed;
  if(job)closeStrength();
  input.readOnly=!!job;
@@ -894,7 +944,7 @@ async function poll(){
  finally{polling=false;statusUI()}
 }
 function resize(){input.style.height='auto';input.style.height=input.scrollHeight+'px'}
-input.oninput=()=>{chat.draft=input.value;resize();statusUI();clearTimeout(draftTimer);draftTimer=setTimeout(save,600)};
+input.oninput=()=>{chat.draft=input.value;if(!chat.draft)delete chat.fileDraft;SearchPolicy.clear();SearchPolicy.update();resize();statusUI();clearTimeout(draftTimer);draftTimer=setTimeout(save,600)};
 
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!job)generate(false)}};
 $('ideas').onclick=e=>{
@@ -905,10 +955,40 @@ $('form').onsubmit=e=>{e.preventDefault();if(job)stop();else generate(false)};
 async function stop(){
  const current=job;if(!current||current.stopping)return;
  current.stopping=true;statusUI();
- try{await post('/stop',{},AbortSignal.timeout(3000))}catch{}
+ try{if(current.looking)await native('cancelLookup');else if(current.sent||current.deciding)await post('/stop',{},AbortSignal.timeout(3000))}catch{}
  finally{current.controller.abort()}
 }
 function errorText(obj){return obj?.error?.message||obj?.message||obj?.detail||(typeof obj?.error==='string'?obj.error:'')}
+/* Tail protection: only generated prose. Do not rewrite stored turns, code or structured data. */
+function repeatedTail(text,prompt){
+ if(text.length<24)return -1
+ const request=prompt.replace(/(?:不要再?|不用|请勿|避免|禁止|停止|不再|别再?|不允许|切勿|防止)(?:反复|连续)?(?:重复|复读|循环)|(?:do not|never|don't) repeat/gi,'')
+ if(/重复|复读|叠词|原样|逐字|照抄|照写|一字不|副歌|歌词|押韵|排比|诗歌|绕口令|代码|脚本|表格|序列|数组|填充|(?:写|念|发|打印|输出|复制|连续|生成|循环|说|读|来)(?:.{0,14})[两三四五六七八九十百\d]+[遍次行份句]|repeat|verbatim|chorus|lyrics|table|code|script|json|csv|yaml|xml/i.test(request))return -1
+ const tail=text.slice(-2048)
+ if(/^\s*[\[{<]/.test(text)||/[\x60~]{3}|\||\t|^(?: {4}|\s*\d+[.)、])/m.test(tail))return -1
+ const end=text.trimEnd().length
+ const bound=Math.min(512,Math.floor(end/3))
+ for(let size=1;size<=bound;size++){
+  if(text.charCodeAt(end-size)!==text.charCodeAt(end-size*2))continue
+  const unit=text.slice(end-size,end)
+  const copies=size<4?12:size<10?6:size<18?4:3
+  if(end<copies*size||!text.endsWith(unit,end-size)||!text.endsWith(unit,end-2*size))continue
+  if(!/[\p{L}]/u.test(unit)||/[\uD800-\uDBFF]$|^[\uDC00-\uDFFF]/.test(unit))continue
+  let start=end-3*size
+  while(start>=size&&text.endsWith(unit,start))start-=size
+  if(end-start<copies*size)continue
+  // Align a match that begins inside the repeating phrase to its first character.
+  while(start>0&&text[start-1]===text[start+size-1])start--
+  const initial=start
+  while(start<initial+size&&/[。！？!?….,，、；;\s]/.test(text[start]))start++
+  const cut=start+size
+  if(size>=10&&!/[。！？!?….\n；]/.test(unit)&&end-start<size*5)continue
+  if(cut>=2&&text.slice(0,cut).trim())return cut
+ }
+ return -1
+}
+
+
 async function stream(r,current){
  const reader=r.body.getReader(),decoder=new TextDecoder();let buffer='',done=false;
  const answer=current.answer;
@@ -918,7 +998,16 @@ async function stream(r,current){
   if(data==='[DONE]'){done=true;return}
   const frame=JSON.parse(data);if(frame.error)throw Error(errorText(frame)||'模型生成失败');
   const choice=frame.choices?.[0],delta=choice?.delta?.content;
-  if(typeof delta==='string')answer.content+=delta;
+  if(typeof delta==='string'){
+   answer.content+=delta
+   const cut=repeatedTail(answer.content,current.messages.at(-1).content)
+   if(cut>0){
+    answer.content=answer.content.slice(0,cut).trimEnd()
+    answer.note='检测到末尾重复，已停止生成并保留首次出现的内容。'
+    current.loopStopped=true;done=true
+    return
+   }
+  }
   if(choice?.finish_reason==='length')answer.note='本次生成已达到长度上限，回答可能不完整。';
   const u=frame.usage,t=frame.timings;
   if(Number.isFinite(u?.total_tokens))answer.totalTokens=u.total_tokens;
@@ -958,7 +1047,7 @@ async function stream(r,current){
    for(const raw of lines){line(raw);if(done)break}
    if(answer.content && current.written!==answer.content.length){
     const follow=thread.scrollHeight-thread.clientHeight-thread.scrollTop<90;
-    if(!current.node||current.node.parentNode!==current.el){
+    if(!current.node||current.node.parentNode!==current.el||current.written>answer.content.length){
      current.node=document.createTextNode('');
      current.el.replaceChildren(current.node);
      current.written=0
@@ -969,27 +1058,64 @@ async function stream(r,current){
    }
    if(part.done)break
   }
+  if(current.loopStopped){
+   // Closing this request cancels only this stream. Never send a late global stop to another session.
+   await reader.cancel().catch(()=>{})
+  }
   if(!done)throw Error('响应流提前结束');
   if(!answer.content.trim())throw Error(answer.note||'模型未返回答案，请重试或在高级设置中调整回答上限。')
  }finally{reader.cancel().catch(()=>{})}
 }
-async function generate(retry){
+async function generate(retry,localOnly=false){
  if(job||!canSend())return;
  if(installed&&!installed[$('model').value]){manage($('model').value);return;}
  if(retry&&chat.messages.at(-1)?.role!=='assistant')return;
  if(!retry&&!input.value.trim())return;
- const messages=retry?chat.messages.slice(0,-1):[...chat.messages,{role:'user',content:input.value}];
+ SearchPolicy.clear()
+ const searchPlan=retry||localOnly?null:SearchPolicy.plan(input.value)
+ const messages=retry?chat.messages.slice(0,-1):[...chat.messages,{role:'user',content:input.value,...(chat.fileDraft?{attachment:true}:{}),...(draftRefs().length?{refs:draftRefs()}:{} )}];
  const answer={role:'assistant',content:'',strength:$('effort').value};
  const current={started:performance.now(),answer,messages,controller:new AbortController(),stopping:false};
  problem='';job=current;
  if(!retry){chat.draft=input.value;input.value='';resize()}
  render();save();
  try{
-  const r=await post('/v1/chat/completions',{...settings(),messages:messages.map(({role,content})=>({role,content})),stream:true},current.controller.signal);
-  if(!r.ok){let msg='';try{msg=errorText(await r.json())}catch{}throw Error(msg||'HTTP '+r.status)}
+  const docs=chat.noContext?{}:await readDocs(chat)
+  if(current.stopping)return
+  if(!await SearchPolicy.retrieve(current,searchPlan)||current.stopping)return
+  const plan=contextPlan(chat,docs,messages.at(-1).content)
+  const latest=messages.at(-1),online=!!latest.searched&&!!latest.refs?.length
+  const shortWindow=Number($('context').value)<=4096
+  let compact=online&&shortWindow&&latest.refs.length>=6?130:0
+  let r
+  for(;;){
+   if(current.stopping)return
+   const payload=composeRequest(messages,plan,compact)
+   current.sent=true
+   r=await post('/v1/chat/completions',{...settings(),messages:payload,stream:true},current.controller.signal)
+   if(r.ok)break
+   let msg='';try{msg=errorText(await r.json())}catch{}
+   if(!online||compact===60||!/^上下文上限/.test(msg))throw Error(msg||'HTTP '+r.status)
+   compact=60
+  }
+  if(compact&&latest.refs.some(x=>webExcerpt(x,compact)!==x.snippet)){
+   current.decision=(current.decision||'已搜索')+' · 网页摘录已精简'
+   // Subsequent turns use the same excerpt size, without changing the saved references.
+   if(!retry)latest.excerptLimit=compact
+  }
   await stream(r,current);
   if(!current.stopping){
-   if(retry){chat=newChat();chat.fork=true}
+   if(latest.searched&&latest.refs?.length){
+    const credits=checkCredits(answer.content,latest.content,latest.refs,compact)
+    answer.content=credits.text
+    const warnings=sourceWarnings(answer.content,latest.refs,compact)
+    if(credits.changed)warnings.push('已省略本轮来源未支持的括注姓名')
+    if(warnings.length)answer.checks=[...(answer.checks||[]),...warnings]
+   }
+   if(current.decision)answer.facts=[answer.facts,current.decision].filter(Boolean).join(' · ')
+   if(plan.rows.length)answer.facts=(answer.facts?answer.facts+' · ':'')+'个性化 '+plan.rows.length+' 项'+(plan.history.length?'（旧提问 '+plan.history.length+' 条）':'')
+   if(retry){const origin=chat;chat=newChat();chat.fork=true;for(const key of ['space','noContext','recall','imported'])if(origin[key])chat[key]=origin[key]}
+   delete chat.draftRefs;delete chat.fileDraft
    chat.messages=[...messages,answer];chat.draft='';
    chats=[chat,...chats.filter(c=>c!==chat)];
    if(autoSave&&outputPath&&!answer.note)writeAnswer(answer,true)
@@ -997,9 +1123,18 @@ async function generate(retry){
  }catch(err){problem='生成失败，'+err.message}
  finally{
   if(current.stopping)problem='已停止生成，原对话已保留。';
-  job=null;input.value=chat.draft||'';resize();render();save();poll();input.focus()
+  const searchError=!$('lookupFailure').hidden
+  job=null;input.value=chat.draft||'';resize();render();if(searchError)$('lookupFailure').hidden=false;save();poll();input.focus()
  }
 }
+__ROUTE__
+__WEBQUERY__
+__SEARCHPOLICY__
+__RECALL__
+__CONTEXT__
+__DOCS__
+Documents.wire()
+openContext()
 __SETUP__
 window.addEventListener('resize',resize);
 input.value=chat.draft||'';resize();render();poll();setInterval(poll,2500);

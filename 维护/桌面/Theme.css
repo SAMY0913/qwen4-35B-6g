@@ -99,3 +99,6 @@ h1 em:before{margin:0;content:none}
 
 @media(max-width:520px){#usage{display:none}.barline{gap:4px;justify-content:space-between}#budget{margin-left:0}.barline .pick{padding-left:3px}.barline .fileControl{padding:6px 5px}}
 @media(max-width:370px){.barline{gap:0}#strengthButton{padding:0 5px}#strengthIcon{display:none}#submit{width:31px;height:31px}}
+
+#card3d.overFan:not(.held){cursor:pointer}
+@media(max-width:420px){.cardHint{font-size:11px;gap:5px;letter-spacing:0}}

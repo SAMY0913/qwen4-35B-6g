@@ -57,6 +57,16 @@ def start():
     if not tab:
         err=data/'error.txt'
         raise RuntimeError(err.read_text('utf8') if err.exists() else f'Desktop process {p.pid} exit {p.poll()}')
+    if env.get('QWEN4_QA_BACKGROUND')=='1':
+        # Only move the temporary test window, never a user's existing instance.
+        user=ctypes.windll.user32
+        @ctypes.WINFUNCTYPE(ctypes.c_bool,ctypes.c_void_p,ctypes.c_void_p)
+        def position(h,param):
+            pid=ctypes.c_ulong();user.GetWindowThreadProcessId(h,ctypes.byref(pid))
+            if pid.value==p.pid and user.IsWindowVisible(h):
+                user.SetWindowPos(ctypes.c_void_p(h),1,-8000,-8000,0,0,0x11)
+            return True
+        user.EnumWindows(position,0)
     ws=websocket.create_connection(tab['webSocketDebuggerUrl'],timeout=10,suppress_origin=True)
     seq=0;send('Runtime.enable');send('Page.enable')
     wait("typeof job!=='undefined' && $('status').textContent!=='正在连接' && canSend()",230)
@@ -112,12 +122,16 @@ def run():
     wait("document.getElementById('card3d').dataset.frames && installed?.IQ2 && !needsSetup",20)
     assert js("document.documentElement.dataset.theme==='light'")
     assert js("strengths.map(x=>x.label).join(',')==='自动,低,中,高,深度'")
+    js("$('cardReset').click()")
+    wait("$('card3d').dataset.pose==='30.0,24.0'")
     time.sleep(.45)
     shot('home')
     js("$('strengthButton').click()");time.sleep(.3);shot('levels')
     js("$('strengthButton').click();$('theme').click()");time.sleep(.4);shot('dark')
     js("$('theme').click()")
     pt=js("(()=>{let b=$('card3d').getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2]})()")
+    js("$('cardReset').click()")
+    wait("$('card3d').dataset.pose==='30.0,24.0'")
     print('initial',js("$('card3d').dataset.pose"),pt,flush=True)
     initial=js("$('card3d').dataset.pose")
     def drag(dx,dy):
@@ -127,19 +141,35 @@ def run():
             time.sleep(.025)
         send('Input.dispatchMouseEvent',type='mouseReleased',x=pt[0]+dx,y=pt[1]+dy,button='left',clickCount=1)
         time.sleep(.4)
-    drag(-235,-173)
-    assert js("$('card3d').dataset.pose==='-42.0,-26.0'")
-    shot('rotate')
-    js("$('cardReset').click()")
-    wait("$('card3d').dataset.pose==="+json.dumps(initial))
-    drag(290,115)
-    assert js("$('card3d').dataset.pose==='46.0,35.0'")
-    shot('ports')
-    js("$('cardReset').click()")
+    width,height=js("(()=>{let r=$('card3d').getBoundingClientRect();return [r.width,r.height]})()")
+    def currentPose():
+        a,b=map(float,js("$('card3d').dataset.pose").split(','))
+        x,y,zoom=map(float,js("$('card3d').dataset.pivot").split(','))
+        loc=js("(()=>{let r=$('card3d').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+        assert x==y==.5 and abs(zoom-1/274)<.000001 and max(abs(u-v) for u,v in zip(pt,loc))<.15
+        return a,b
+    def checkPose(a,b):
+        pose=currentPose()
+        assert all(abs((u-v+180)%360-180)<1.4 for u,v in zip((a,b),pose)),(a,b,pose)
+    def resetPose():
+        js("$('cardReset').click()")
+        wait("$('card3d').dataset.pose==="+json.dumps(initial))
+    for name,a,b in [('front',0,0),('rotate',-146,15),('ports',77,-12),('rear',180,0),('top',0,90),('bottom',0,-90),('right',-90,0),('left',90,0)]:
+        drag((a-30)*width/320,(b-24)*height/240);checkPose(a,b)
+        shot(name);resetPose()
+    for i in range(3):
+        drag(120*width/320,0);checkPose(30+(i+1)*120,24)
+    resetPose()
+    for i in range(3):
+        drag(0,120*height/240);checkPose(30,24+(i+1)*120)
+    resetPose()
+    drag(56,35)
+    send('Input.dispatchMouseEvent',type='mousePressed',x=pt[0],y=pt[1],button='left',buttons=1,clickCount=2)
+    send('Input.dispatchMouseEvent',type='mouseReleased',x=pt[0],y=pt[1],button='left',clickCount=2)
     wait("$('card3d').dataset.pose==="+json.dumps(initial))
     frames=js("$('card3d').dataset.frames");time.sleep(.35)
     assert frames==js("$('card3d').dataset.frames")
-    print('PASS 3D mesh, light theme, effort names, two drag clamps, reset, idle',js("$('card3d').dataset.triangles"),frames,flush=True)
+    print('PASS 3D mesh, light theme, effort names, six views, full yaw + pitch, fixed pivot and zoom, double click reset, idle',js("$('card3d').dataset.triangles"),frames,flush=True)
     js("$('modelManager').click()");wait("$('modelDialog').open")
     shot('models');js("$('setupClose').click()")
     send('Emulation.setDeviceMetricsOverride',width=390,height=820,deviceScaleFactor=1,mobile=False)
@@ -238,7 +268,8 @@ def run():
     close()
     print('PASS restart, saved theme, full history, settings, auto-save toggle',flush=True)
 p=None
-try:run()
-finally:
-    if p and p.poll() is None:close()
-    if not config.real:mock.shutdown()
+if __name__=='__main__':
+    try:run()
+    finally:
+        if p and p.poll() is None:close()
+        if not config.real:mock.shutdown()

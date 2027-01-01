@@ -1,0 +1,12 @@
+<dialog id="appearance" aria-labelledby="appearanceTitle">
+ <div class="studioHead"><h2 id="appearanceTitle"><span>设置</span> <span class="separator">/</span> 外观</h2><button id="closeColors" aria-label="关闭外观设置">×</button></div>
+ <div class="paletteBody scroll">
+  <div id="looks" role="group" aria-label="预览并选择模式"></div>
+  <div class="swatchRow"><div><b>配色预设</b><small id="schemeName"></small></div><div id="colorPresets" role="group" aria-label="选择预设配色"></div></div>
+  <div class="colorEdit"><label for="baseHex">背景色</label><div class="colorGroup"><input id="basePick" type="color" aria-label="选择背景颜色"><input id="baseHex" type="text" class="colorHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="背景色十六进制"></div></div>
+  <div class="colorEdit"><label for="accentHex">强调色</label><div class="colorGroup"><input id="accentPick" type="color" aria-label="选择强调颜色"><input id="accentHex" type="text" class="colorHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="强调色十六进制"></div></div>
+  <div class="colorEdit"><label for="contrastLevel">对比度</label><input type="range" min="0" max="100" step="1" id="contrastLevel"><output id="levelValue" for="contrastLevel"></output></div>
+  <p id="paletteHint" role="status"></p>
+ </div>
+ <div class="studioBottom"><button id="restoreMode">恢复此模式默认值</button><button id="cancelColors">取消</button><button class="primary" id="saveColors">保存</button></div>
+</dialog>

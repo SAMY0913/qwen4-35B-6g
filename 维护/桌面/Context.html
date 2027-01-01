@@ -1,0 +1,44 @@
+<dialog id="spaceDialog" aria-labelledby="spaceHeading">
+ <form id="spaceForm">
+  <h2 id="spaceHeading">新建项目</h2>
+  <p>按项目整理对话、规则和记忆。这里不会连接电脑上的工作目录。</p>
+  <input id="spaceName" placeholder="项目名称" maxlength="32" required autocomplete="off">
+  <div id="spaceWarning" role="alert"></div>
+  <div class="buttons"><button type="button" id="spaceCancel">取消</button><button class="primary" id="spaceSubmit">创建</button></div>
+ </form>
+</dialog>
+<dialog id="personal" aria-labelledby="personalHeading">
+ <div class="studioHead"><h2 id="personalHeading">个性化</h2><button id="studioClose" aria-label="关闭个性化">×</button></div>
+ <div class="studioGrid">
+  <section class="studioRail" aria-label="个性化设置">
+   <button data-tab="preview"><svg class="i"><use href="#layersIcon"/></svg>本轮上下文</button>
+   <span>所有对话</span>
+   <button data-tab="SOUL"><svg class="i"><use href="#faceIcon"/></svg>助手人设</button>
+   <button data-tab="USER"><svg class="i"><use href="#personIcon"/></svg>关于我</button>
+   <button data-tab="AGENTS"><svg class="i"><use href="#file"/></svg>全局规则</button>
+   <button data-tab="MEMORY"><svg class="i"><use href="#memoryIcon"/></svg>我的记忆</button>
+   <span id="currentSpaceLabel"></span>
+   <button data-tab="pAGENTS"><svg class="i"><use href="#folder"/></svg>项目规则</button>
+   <button data-tab="pMEMORY"><svg class="i"><use href="#memoryIcon"/></svg>项目记忆</button>
+  </section>
+  <section class="studioMain scroll">
+   <div class="studioTitle"><h3 id="tabCaption"></h3><span id="mdName"></span></div>
+   <div id="contextPreview">
+    <label class="studioSetting"><div>在此对话中使用个性化<small>带入人设、资料、规则和相关记忆</small></div><input type="checkbox" id="enableContext"></label>
+    <label class="studioSetting"><div>参考其他对话<small id="recallScope"></small></div><input type="checkbox" id="enableHistory"></label>
+    <div id="previewSummary"></div>
+    <div id="previewList"></div>
+    <p id="previewTip">内容保存在本机。发送时重新读取，超限会提示并保留原文。</p>
+   </div>
+   <div id="contextEditor" hidden>
+    <p id="tabHelp"></p>
+    <textarea id="mdInput" class="scroll" spellcheck="false" autocomplete="off"></textarea>
+    <div class="mdInfo"><button id="mdImport" type="button"><svg class="i"><use href="#file"/></svg>导入文本</button><span id="mdCount"></span></div>
+    <button id="mdPath" type="button"></button>
+   </div>
+   <div id="studioError" role="alert"></div>
+  </section>
+ </div>
+ <div class="studioBottom"><span id="studioNote" role="status"></span><button id="studioDiscard" hidden>放弃修改</button><button class="primary" id="studioSave">完成</button></div>
+</dialog>
+
